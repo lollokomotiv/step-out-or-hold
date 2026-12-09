@@ -105,3 +105,14 @@ def test_excluded_outcomes_drop_from_shares_not_from_metres():
     s = estimate_effects(comparison_table(*_split(T)), n_boot=2).summary.set_index("outcome")
     assert s.loc["loses ball", "n"] + s.loc["loses ball", "outside_overlap"] == 1400
     assert s.loc["metres", "n"] + s.loc["metres", "outside_overlap"] == 1500
+
+
+def test_missing_category_is_the_same_whether_none_or_nan():
+    T = _table(n=1500)
+    a, b = T.copy(), T.copy()
+    a["pass_direction_received"] = a.pass_direction_received.astype(object)
+    a.loc[:49, "pass_direction_received"] = None
+    b.loc[:49, "pass_direction_received"] = np.nan
+    ea = estimate_effects(comparison_table(*_split(a)), n_boot=2).effects
+    eb = estimate_effects(comparison_table(*_split(b)), n_boot=2).effects
+    pd.testing.assert_frame_equal(ea, eb)

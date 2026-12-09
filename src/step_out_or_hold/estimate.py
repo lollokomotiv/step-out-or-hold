@@ -68,17 +68,7 @@ def estimate_effects(table: pd.DataFrame, n_boot: int = N_BOOT, seed: int = SEED
     loo_min, loo_max (range with one match left out at a time), per_match (the estimate
     with the match in place of the two teams). Binary outcomes are shares (0.01 = 1 point).
     """
-    t, match = table.t.to_numpy(), table.match_id.to_numpy()
-    ok = table.outcome != "excluded"
-    Y = {"loses ball": np.where(ok, (table.outcome == "loses ball").astype(float), np.nan),
-         "forward": np.where(ok, (table.outcome == "forward").astype(float), np.nan),
-         "metres": table.metres_gained.to_numpy(float)}
-    types = {"retreating": table.receiver_type == "retreating", "static": table.receiver_type == "static",
-             "advancing": table.receiver_type == "advancing", "wide": table.corridor == "wide",
-             "central": table.corridor == "central", "build-up": table.build_up.astype(bool)}
-    types = {k: v.to_numpy() for k, v in types.items()}
-
-    X = _design(table)
+    X, t, Y, types, match = _prepare(table)
     every = np.arange(len(table))
     base = _estimates(X, t, Y, types, every)
     per_match = _estimates(_design(table, per_match=True), t, Y, types, every)
@@ -99,6 +89,19 @@ def estimate_effects(table: pd.DataFrame, n_boot: int = N_BOOT, seed: int = SEED
     return Effects(pd.DataFrame(rows), summary)
 
 
+def _prepare(table: pd.DataFrame):
+    """Design matrix, treatment, outcomes, type masks and match of a comparison table."""
+    ok = table.outcome != "excluded"
+    Y = {"loses ball": np.where(ok, (table.outcome == "loses ball").astype(float), np.nan),
+         "forward": np.where(ok, (table.outcome == "forward").astype(float), np.nan),
+         "metres": table.metres_gained.to_numpy(float)}
+    types = {"retreating": table.receiver_type == "retreating", "static": table.receiver_type == "static",
+             "advancing": table.receiver_type == "advancing", "wide": table.corridor == "wide",
+             "central": table.corridor == "central", "build-up": table.build_up.astype(bool)}
+    types = {k: v.to_numpy() for k, v in types.items()}
+    return _design(table), table.t.to_numpy(), Y, types, table.match_id.to_numpy()
+
+
 def _design(C: pd.DataFrame, per_match: bool = False) -> np.ndarray:
     """Intercept, standardised continuous confounders, dummies of the categorical ones.
 
@@ -107,7 +110,7 @@ def _design(C: pd.DataFrame, per_match: bool = False) -> np.ndarray:
     cat = [c for c in CATEGORICAL if not c.endswith("team_id")] + ["match_id"] if per_match else CATEGORICAL
     Xc = C[CONTINUOUS].astype(float)
     Xc = (Xc - Xc.mean()) / Xc.std()
-    D = C[cat].astype(str)
+    D = C[cat].astype(object).where(C[cat].notna(), "missing").astype(str)   # None and NaN alike
     for c in D:
         levels = sorted(D[c].unique())
         if c in REFERENCE:
