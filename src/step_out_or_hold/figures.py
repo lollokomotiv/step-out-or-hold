@@ -24,7 +24,7 @@ from .data import Match
 from .estimate import Effects
 from .opportunities import situations
 
-# The two passes of figure 2: (match_id, event_id of the receiver's possession)
+# The two passes of who_could_step_out.png: (match_id, event_id of the receiver's possession)
 EXAMPLES = {"step out": (2006229, "8_897"), "hold": (1886347, "8_974")}
 
 # SkillCorner palette (skillcornerviz.utils.skillcorner_colors, constants)
@@ -56,7 +56,7 @@ def use_skillcorner_font() -> None:
 
 
 def effects_figure(effects: Effects, n_matches: int) -> plt.Figure:
-    """Figure 1: balls won x forward plays prevented (left), metres denied by area and by receiver movement (right).
+    """Balls won x forward plays prevented (left), metres denied by area and by receiver movement (right).
 
     Everything is drawn so that right and up mean better for the defence: balls won are the
     effect on "loses ball", forward plays prevented and metres denied are minus the effect.
@@ -142,7 +142,7 @@ _ZONE = (0.196, 0.996, 0.42)
 
 
 def opportunity_figure(pairs: pd.DataFrame, threshold: float, matches: Mapping[int, Match]) -> plt.Figure:
-    """Figure 2: the two EXAMPLES, at the moment the pass leaves.
+    """The two EXAMPLES, at the moment the pass leaves.
 
     pairs: exit_opportunities of (at least) the two example passes. threshold: the arrival
     time below which a defender could step out. matches: the two example matches, by id.
