@@ -37,7 +37,7 @@ The central-wide contrast holds with any one match left out, and in every robust
 - Observational: the models adjust for what the tracking measures, not for instructions, cover or body orientation.
 - Intercepted passes have no receiver, so they are not compared; if holding causes more interceptions, the comparison favours stepping out. The central result survives up to 1.5 times as many interceptions without a step out (workbench, notebook 13), a ratio these data cannot pin down.
 - Broadcast tracking: in 22% of situations the receiver or a defender who could step out is extrapolated at the release. Fully detected situations give similar estimates; the two subsets differ beyond noise in 1 of 21 comparisons, and the extrapolated ones alone cannot separate the areas.
-- 20 matches, one league, one season. The smallest detectable effect on balls won is about 3 percentage points overall and 5 within a type (workbench, notebook 10): "not established" is not "no effect".
+- 20 matches, one league, one season. The smallest detectable effect on balls won is about 3 percentage points overall and 5 within a type (workbench, notebook 10): "not established" is not "no effect". Central balls won (4.3) sits below it: the sign holds, the size is likely overstated.
 - These are average effects by type of situation, not a rule for a single action.
 
 ## Reproduce
@@ -55,7 +55,7 @@ python3 -m venv .venv
 
 The first run downloads the 20 matches (about 2 GB) from [SkillCorner/opendata](https://github.com/SkillCorner/opendata) at a pinned commit and caches them in `~/.cache/step_out_or_hold` (set `STEP_OUT_OR_HOLD_CACHE` to move it): about 15 minutes, then about a minute for `run` and five for `robustness`. `--n-boot 200` gives the same estimates with rougher intervals. Tests: `pip install ".[test]"`, then `pytest` (offline) and `pytest -m network`.
 
-The files are read with pandas rather than kloppy: `load_open_data` drops `is_detected` (open PR #668) and cannot pin a data commit.
+Files are read with pandas, not kloppy: `load_open_data` drops `is_detected` (open PR #668) and cannot pin a data commit.
 
 ## Reuse
 
