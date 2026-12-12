@@ -29,7 +29,8 @@ CONTINUOUS = ["depth", "distance_from_centre", "fastest_arrival_time", "n_could"
               "receiver_towards_goal", "receiver_towards_ball", "receiver_speed"]
 CATEGORICAL = ["pass_direction_received", "phase", "defending_game_state", "defending_team_id",
                "attacking_team_id", "receiver_type", "corridor"]
-# Reference level of each categorical (the dropped dummy), as in the original analysis.
+# Reference level of each categorical (the dropped dummy), fixed so that the estimates do not
+# depend on the alphabetical order of the levels.
 # With the ridge penalty the choice moves estimates in the second decimal at most.
 REFERENCE = {"phase": "other", "defending_game_state": "level", "receiver_type": "retreating",
              "corridor": "central"}
@@ -53,7 +54,7 @@ class Effects:
 def comparison_table(situations: pd.DataFrame, outcomes: pd.DataFrame) -> pd.DataFrame:
     """Step out and hold situations with every continuous confounder, joined to their outcomes.
 
-    On the open data 20 of 5,383 situations lack a confounder. t = 1 for step out.
+    On the open data at DATA_COMMIT, 20 of 5,383 situations lack a confounder. t = 1 for step out.
     """
     C = situations[situations.group.isin(["step out", "hold"])].dropna(subset=CONTINUOUS).reset_index(drop=True)
     C = C.assign(t=(C.group == "step out").astype(float))
@@ -66,7 +67,13 @@ def estimate_effects(table: pd.DataFrame, n_boot: int = N_BOOT, seed: int = SEED
     table is the output of comparison_table. Columns of `effects`: outcome, group,
     estimate, ci_low, ci_high (2.5 and 97.5 percentiles of the match bootstrap),
     loo_min, loo_max (range with one match left out at a time), per_match (the estimate
-    with the match in place of the two teams). Binary outcomes are shares (0.01 = 1 point).
+    with the match in place of the two teams: robustness variant F). Binary outcomes are
+    shares (0.01 = 1 point).
+
+    Groups: "all"; the types fixed before the results, by receiver movement (retreating,
+    static, advancing) and by corridor (central, wide); their differences (COMPARISONS).
+    "build-up" is exploratory: a small type (326 step out, 289 hold on the open data at
+    DATA_COMMIT), reported but not part of the confirmatory reading.
     """
     X, t, Y, types, match = _prepare(table)
     every = np.arange(len(table))

@@ -4,7 +4,8 @@ Two outcomes, fixed before comparing the groups:
 
 - outcome: how the receiver's possession ends, from the SkillCorner possession event.
   "loses ball" (possession lost, pass unsuccessful or offside, clearance), "back or
-  sideways" (successful pass not forward), "forward" (successful forward pass, or a shot),
+  sideways" (successful pass not forward), "forward" (a forward pass that is not unsuccessful or offside, including
+  the few with no recorded pass outcome, or a shot),
   "foul won"; anything else is "excluded";
 - metres_gained: how far the ball moves towards the opponents' goal, from the tracking,
   between the reception and the first of three moments: 5 s later, a stoppage, the loss of
@@ -12,7 +13,8 @@ Two outcomes, fixed before comparing the groups:
   the metres of its flight as metres gained by the attack.
 
 Light tails were a requirement: with expected possession value (EPV) a few actions
-dominated the average; with metres the top 10% of situations carry 30% of the total.
+dominated the average; with metres, on the open data at DATA_COMMIT, the top 10% of situations carry 30% of
+the total.
 """
 from __future__ import annotations
 

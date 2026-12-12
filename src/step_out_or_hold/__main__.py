@@ -40,9 +40,10 @@ def main(argv: list[str] | None = None) -> None:
     if args.command == "run":
         run(pairs, results, examples, args.out, args.n_boot)
     else:
-        _say(f"robustness: 9 variants x {args.n_boot} bootstrap replicates")
-        robustness(pairs, results, n_boot=args.n_boot).to_csv(args.out / "robustness.csv", index=False)
-        _say(f"wrote {args.out / 'robustness.csv'}")
+        _say(f"robustness: {args.n_boot} bootstrap replicates per variant")
+        table = robustness(pairs, results, n_boot=args.n_boot)
+        table.to_csv(args.out / "robustness.csv", index=False)
+        _say(f"wrote {args.out / 'robustness.csv'}: {table.variant.nunique()} variants")
     _say(f"done in {time.time() - start:.0f} s")
 
 

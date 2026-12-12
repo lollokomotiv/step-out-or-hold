@@ -4,12 +4,14 @@ Each variant changes a single rule of the main comparison and redoes everything:
 confounders, AIPW, match bootstrap. A to E were fixed before the results; G was added
 after them and is labelled post hoc.
 
-- A: "could step out" = within 15.8 m of the reception point, instead of arrival time;
+- A: "could step out" = within DISTANCE_THRESHOLD (15.8 m) of the reception point, instead of arrival time;
 - B: exits already running at the release count as stepping out;
 - C: the mixed situations join the step out group;
 - D: recovery and counter presses count as stepping out too;
 - E: situations where the receiver and every defender who could step out are detected at
   the release, against the others (positions partly extrapolated), and the difference;
+- F: the match in place of the two teams in every model. It is not a row here: it is the
+  per_match column of estimate.estimate_effects, a point estimate without interval;
 - G (post hoc): the threshold applies to arrival time minus flight time, so that the
   margin after the ball arrives is the same for short and long passes.
 """

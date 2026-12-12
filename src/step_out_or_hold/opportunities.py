@@ -117,7 +117,9 @@ def _kinematics(match: Match) -> _Kinematics:
 # --- From defender rows to situations -------------------------------------------------
 
 MAIN_EXIT_TYPES = ("pressure", "pressing")
-DISTANCE_THRESHOLD = 15.8     # m, robustness variant A: "could step out" by distance, without velocity
+DISTANCE_THRESHOLD = 15.8     # m, robustness variant A: "could step out" by distance, without velocity.
+                              # 90th percentile of the distance to the reception point among the same
+                              # exits that calibrate the arrival-time threshold (open data at DATA_COMMIT)
 RECEIVER_MOVING = 1.0         # m/s along the goal axis: below -1 retreating, above +1 advancing
 _RARE_PHASES = {"chaotic", "direct", "disruption", "set_play", "transition", "quick_break"}
 
@@ -137,14 +139,16 @@ def situations(pairs: pd.DataFrame, threshold: float | None = None, *, in_metres
     """One row per pass with at least one defender who could step out.
 
     A defender could step out if their arrival time is below the threshold (2.18 s on the
-    open data, calibrated from `pairs` when not given). A new exit is a pressure or pressing
+    open data at DATA_COMMIT, calibrated from `pairs` when not given). A new exit is a pressure or pressing
     engagement that starts during the flight, more than 2 frames after the release (earlier
     starts were already running when the ball left: SkillCorner opens them at +2 frames).
 
-    group: "step out" = a new exit by a defender who could step out, and no other exit in
-    flight; "hold" = nobody steps out in flight; "mixed" = a new exit plus another exit;
-    "excluded" = only exits already running, only recovery/counter presses, or only exits by
-    defenders above the threshold.
+    group: "step out" = at least one new exit by a defender who could step out, and no exit
+    already running or of another type (further new exits, by anyone, keep the pass in this
+    group); "mixed" = the same new exit plus an exit already running or of another type;
+    "hold" = no exit of any kind during the flight; "excluded" = no new exit by a defender
+    who could step out, but some other exit (already running, another type, or a new exit
+    by a defender above the threshold).
 
     The keyword arguments are the robustness variants: in_metres (A), already_counts (B),
     exit_types with all four types (D), relative (G, threshold on arrival minus flight time).
@@ -181,7 +185,7 @@ def situations(pairs: pd.DataFrame, threshold: float | None = None, *, in_metres
         [S.new_below & ~S.other_exit, S.new_below & S.other_exit, ~S.other_exit & ~S.new_above],
         ["step out", "mixed", "hold"], "excluded")
 
-    # confounders, known at the release (explorations/09)
+    # confounders, known at the release
     sign = np.where(S.attacking_side == "left_to_right", 1, -1)
     S["depth"] = sign * S.target_x                       # + towards the goal of the defending team
     S["distance_from_centre"] = S.target_y.abs()

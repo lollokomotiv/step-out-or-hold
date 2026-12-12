@@ -1,7 +1,9 @@
-"""The two figures of the README, in the SkillCorner visual style (skillcornerviz colours and font).
+"""The two figures of the README, in the SkillCorner visual style (skillcornerviz colours).
 
 effects_figure: the effect of stepping out on how the receiver's possession ends and on the
-metres the attack gains. Every number and every claim in the text comes from the estimates.
+metres the attack gains. Every number comes from the estimates; every sentence in the title
+and under the panels is written only when the intervals support it, and the axes grow to
+hold every interval.
 
 opportunity_figure: two passes where a defender could step out, one where he does and one
 where he holds, with the zone he can reach in time drawn on the pitch.
@@ -22,10 +24,14 @@ from mplsoccer import Pitch
 from .arrival import arrival_time
 from .data import Match
 from .estimate import Effects
-from .opportunities import situations
+from .opportunities import MAIN_EXIT_TYPES, situations
 
 # The two passes of who_could_step_out.png: (match_id, event_id of the receiver's possession)
 EXAMPLES = {"step out": (2006229, "8_897"), "hold": (1886347, "8_974")}
+
+# Font, from the files shipped with skillcornerviz: Roboto (Apache 2.0). skillcornerviz also
+# ships Shentox, SkillCorner's own font, which is proprietary.
+FONT = "Roboto"
 
 # SkillCorner palette (skillcornerviz.utils.skillcorner_colors, constants)
 INK = "#001400"
@@ -43,14 +49,14 @@ _NAMES = {"all": "All passes", "central": "Central", "wide": "Wide",
           "retreating": "Retreating", "static": "Static", "advancing": "Advancing"}
 
 
-def use_skillcorner_font() -> None:
-    """Register Shentox, the SkillCorner font shipped with skillcornerviz; keep the default if it is missing."""
+def use_font() -> None:
+    """Register FONT from the skillcornerviz resources; keep matplotlib's default if it is missing."""
     try:
-        folder = files("skillcornerviz") / "resources" / "Shentox"
+        folder = files("skillcornerviz") / "resources" / FONT
         for f in folder.iterdir():
             if f.name.endswith((".ttf", ".otf")):
                 font_manager.fontManager.addfont(str(f))
-        plt.rcParams["font.family"] = "Shentox"
+        plt.rcParams["font.family"] = FONT
     except (ModuleNotFoundError, FileNotFoundError):
         pass
 
@@ -61,7 +67,7 @@ def effects_figure(effects: Effects, n_matches: int) -> plt.Figure:
     Everything is drawn so that right and up mean better for the defence: balls won are the
     effect on "loses ball", forward plays prevented and metres denied are minus the effect.
     """
-    use_skillcorner_font()
+    use_font()
     E = effects.effects.set_index(["outcome", "group"])
 
     def get(outcome, group, sign=1, scale=1):
@@ -75,8 +81,10 @@ def effects_figure(effects: Effects, n_matches: int) -> plt.Figure:
     ax = fig.add_subplot(left[0])
     top, bottom = fig.add_subplot(right[0]), fig.add_subplot(right[1])
 
-    # left: how the receiver's possession ends
-    L = 12
+    # left: how the receiver's possession ends; the square grows to hold every interval
+    quadrant = ["wide", "all", "central"]
+    extent = max(max(abs(v) for v in get("loses ball", g, 1, 100) + get("forward", g, -1, 100)) for g in quadrant)
+    L = max(12, int(np.ceil(extent)) + 2)
     ax.add_patch(plt.Rectangle((0, 0), L, L, color=GREEN_TINT, alpha=0.45, lw=0, zorder=0))
     ax.axhline(0, color=INK, lw=1, ls="--", alpha=0.6, zorder=1)
     ax.axvline(0, color=INK, lw=1, ls="--", alpha=0.6, zorder=1)
@@ -84,7 +92,7 @@ def effects_figure(effects: Effects, n_matches: int) -> plt.Figure:
             weight="bold")
     ax.text(-L + 0.5, -L + 0.6, "Stepping out\nbackfires", ha="left", va="bottom", color=MUTED, fontsize=13.5,
             weight="bold", alpha=0.8)
-    for g, side in [("wide", "left"), ("all", "right"), ("central", "right")]:
+    for g, side in zip(quadrant, ["left", "right", "right"]):
         mark, label = _STYLE[g]
         x, xl, xh = get("loses ball", g, 1, 100)
         y, yl, yh = get("forward", g, -1, 100)
@@ -95,7 +103,7 @@ def effects_figure(effects: Effects, n_matches: int) -> plt.Figure:
                 va="center", fontsize=13, weight="bold", color=label, zorder=4)
     ax.set(xlim=(-L, L), ylim=(-L, L))
     ax.set_aspect("equal")
-    ticks = [-10, -5, 0, 5, 10]
+    ticks = list(range(-5 * (L // 5), 5 * (L // 5) + 1, 5))
     ax.set_xticks(ticks, [_signed(v, 0) for v in ticks])
     ax.set_yticks(ticks, [_signed(v, 0) for v in ticks])
     _clean(ax)
@@ -107,25 +115,27 @@ def effects_figure(effects: Effects, n_matches: int) -> plt.Figure:
         ax.text(0, 1.025, "Central and wide differ beyond noise on both axes", transform=ax.transAxes,
                 fontsize=10.5, color=MUTED)
 
-    # right: metres denied, two panels on the same scale
-    _metres_panel(top, ["all", "central", "wide"], "By area", get)
-    _metres_panel(bottom, ["retreating", "static", "advancing"], "By the receiver's movement", get)
-    d, dl, dh = get("metres", "retreating - advancing")   # metres gained: retreating minus advancing
-    xb = 9.35
-    bottom.plot([xb - 0.2, xb, xb, xb - 0.2], [2, 2, 0, 0], color=MUTED, lw=1, clip_on=False)
-    bottom.text(xb + 0.25, 1, f"{_signed(d)} m\n[{_signed(dl)}, {_signed(dh)}]", va="center", fontsize=9.5,
-                color=MUTED)
-    bottom.set_xlabel("Metres denied to the attack in the next 5 s", fontsize=11.5, color=INK, labelpad=8)
+    # right: metres denied, two panels on one scale that holds every interval, labels and bracket
+    by_area, by_movement = ["all", "central", "wide"], ["retreating", "static", "advancing"]
+    denied = {g: get("metres", g, -1) for g in by_area + by_movement}
+    right_end = max(11, max(denied[g][2] for g in by_area) + 3.5, max(denied[g][2] for g in by_movement) + 4)
+    left_end = min(-1, min(v[1] for v in denied.values()) - 1)
+    _metres_panel(top, by_area, "By area", denied)
+    labels = _metres_panel(bottom, by_movement, "By the receiver's movement", denied)
+    # metres gained, retreating minus advancing = metres denied, advancing minus retreating
+    d, dl, dh = get("metres", "retreating - advancing")
+    bracket = bottom.plot([], [], color=MUTED, lw=1, clip_on=False)[0]
+    note = bottom.text(0, 1, f"{_signed(d)} m\n[{_signed(dl)}, {_signed(dh)}]\nadvancing\n− retreating",
+                       va="center", fontsize=9.5, color=MUTED)
+    _fit_bracket(fig, (top, bottom), labels, bracket, note, left_end, right_end)
+    bottom.set_xlabel("Metres denied to the attack, up to 5 s after the reception", fontsize=11.5, color=INK,
+                      labelpad=8)
     fig.text(0.65, 0.755, "Territory", fontsize=14.5, weight="bold", color=INK)
-    groups = ["all", "central", "wide", "retreating", "static", "advancing"]
-    if all(E.loc[("metres", g)].ci_high < 0 for g in groups):
+    if all(v[1] > 0 for v in denied.values()):
         fig.text(0.65, 0.722, "Every estimate above zero, every interval too", fontsize=10.5, color=MUTED)
 
     # header and footer
-    metres = -E.loc[("metres", "all")].estimate
-    fig.text(0.04, 0.955, f"Stepping out denies the attack {metres:.0f} metres everywhere,\n"
-             "but wins the ball only in central areas", fontsize=20, weight="bold", color=INK, va="top",
-             linespacing=1.15)
+    fig.text(0.04, 0.955, _title(E, denied), fontsize=20, weight="bold", color=INK, va="top", linespacing=1.15)
     fig.text(0.04, 0.845, "Effect of a defender stepping out while the pass is in flight, against holding his "
              "position, at equal situation.", fontsize=11.5, color=MUTED, va="top")
     s = effects.summary.set_index("outcome").loc["metres"]
@@ -135,7 +145,21 @@ def effects_figure(effects: Effects, n_matches: int) -> plt.Figure:
     return fig
 
 
-# dark theme of figure 2 (skillcornerviz digital pitch greens)
+def _title(E, denied) -> str:
+    """Headline with only the claims the intervals support."""
+    everywhere = denied["central"][1] > 0 and denied["wide"][1] > 0
+    central_only = E.loc[("loses ball", "central")].ci_low > 0 and E.loc[("loses ball", "wide")].ci_low <= 0
+    metres = f"Stepping out denies the attack {denied['all'][0]:.0f} metres everywhere"
+    if everywhere and central_only:
+        return f"{metres},\nbut wins the ball only in central areas"
+    if everywhere:
+        return metres
+    if central_only:
+        return "Stepping out wins the ball only in central areas"
+    return "What stepping out changes, central and wide"
+
+
+# dark theme of who_could_step_out.png (skillcornerviz digital pitch greens)
 _BG, _LINES, _SOFT, _FG = "#001400", "#1D4A28", "#A9B8AC", "white"
 _DEFENDER, _ATTACKER, _HIGHLIGHT = "#1A8036", "#D9D9D6", "#32FE6B"
 _ZONE = (0.196, 0.996, 0.42)
@@ -150,7 +174,7 @@ def opportunity_figure(pairs: pd.DataFrame, threshold: float, matches: Mapping[i
     receiver is inside it in both passes. Raises ValueError if an example is no longer a
     situation of its group (different data or threshold).
     """
-    use_skillcorner_font()
+    use_font()
     keys = list(EXAMPLES.values())
     P = pairs.set_index(["match_id", "event_id"]).loc[keys].reset_index()
     S = situations(P, threshold).set_index(["match_id", "event_id"])
@@ -162,7 +186,9 @@ def opportunity_figure(pairs: pd.DataFrame, threshold: float, matches: Mapping[i
     grid = fig.add_gridspec(1, 2, wspace=0.06, left=0.03, right=0.97, top=0.70, bottom=0.07)
     step_out = P[(P.match_id == EXAMPLES["step out"][0]) & (P.event_id == EXAMPLES["step out"][1])]
     hold = P[(P.match_id == EXAMPLES["hold"][0]) & (P.event_id == EXAMPLES["hold"][1])]
-    fastest = step_out.loc[step_out.arrival_time.idxmin()]
+    fastest = step_out.loc[step_out.arrival_time.idxmin()]   # the defender drawn and labelled
+    if not (fastest.exits_in_flight and fastest.exit_type in MAIN_EXIT_TYPES and fastest.arrival_time < threshold):
+        raise ValueError(f"in example {EXAMPLES['step out']} the fastest defender is not the one who steps out")
     delay = (fastest.exit_start_frame - fastest.release_frame) / 10
     left = _example_panel(fig.add_subplot(grid[0]), step_out, matches[EXAMPLES["step out"][0]], threshold,
                           "Steps out", f"He presses the receiver {delay:.1f} s after the release", label_above=True)
@@ -245,19 +271,20 @@ def _example_panel(ax, rows, match, threshold, head, sub, label_above) -> float:
     return float(r0.flight_time)
 
 
-def _metres_panel(ax, groups, title, get):
+def _metres_panel(ax, groups, title, denied):
+    """One row per group, estimate and interval of the metres denied; returns the value labels."""
     ax.axvline(0, color=INK, lw=1, ls="--", alpha=0.6, zorder=1)
+    labels = []
     for k, g in enumerate(groups):
         mark, label = _STYLE[g]
         y = len(groups) - 1 - k
-        m, lo, hi = get("metres", g, -1)
+        m, lo, hi = denied[g]
         ax.plot([lo, hi], [y, y], color=mark, lw=4, solid_capstyle="round", zorder=2)
         ax.scatter(m, y, s=150, color=mark, edgecolor="white", lw=2, zorder=3)
-        ax.text(hi + 0.3, y, f"{_signed(m)} m", ha="left", va="center", fontsize=11, weight="bold", color=label)
+        labels.append(ax.text(hi + 0.3, y, f"{_signed(m)} m", ha="left", va="center", fontsize=11, weight="bold",
+                              color=label))
     ax.set_yticks(range(len(groups))[::-1], [_NAMES[g] for g in groups])
-    ax.set_xlim(-1, 11)
     ax.set_ylim(-0.6, len(groups) - 0.4)
-    ax.set_xticks([0, 2, 4, 6, 8, 10], ["0", "+2", "+4", "+6", "+8", "+10"])
     _clean(ax)
     for tick, g in zip(ax.get_yticklabels(), groups):
         tick.set_color(_STYLE[g][1])
@@ -266,6 +293,33 @@ def _metres_panel(ax, groups, title, get):
     ax.tick_params(axis="y", pad=8)
     ax.grid(axis="x", color=INK, alpha=0.2, lw=0.5, ls="--")
     ax.set_title(title, loc="left", fontsize=12.5, weight="bold", color=INK, pad=8)
+    return labels
+
+
+def _fit_bracket(fig, panels, labels, bracket, note, left_end, right_end, gap=6, margin=16):
+    """Bracket just right of the value labels, its note inside the figure: widen the metres scale until both fit.
+
+    Text has a fixed size in pixels and the scale is in metres, so the fit is measured on the drawn figure, which
+    keeps it right whatever the font.
+    """
+    for _ in range(20):
+        ticks = list(range(int(np.ceil(left_end / 2)) * 2, int(np.floor(right_end / 2)) * 2 + 1, 2))
+        for ax in panels:
+            ax.set_xlim(left_end, right_end)
+            ax.set_xticks(ticks, [_signed(v, 0) for v in ticks])
+        fig.canvas.draw()
+        renderer = fig.canvas.get_renderer()
+        ax = panels[-1]
+        to_data = ax.transData.inverted()
+        edge = max(t.get_window_extent(renderer).x1 for t in labels) + gap
+        xb, tip = (to_data.transform((edge + dx, 0))[0] for dx in (gap, 0))
+        bracket.set_data([tip, xb, xb, tip], [2, 2, 0, 0])
+        note.set_x(to_data.transform((edge + 2 * gap, 0))[0])
+        overflow = note.get_window_extent(renderer).x1 - (fig.bbox.width - margin)
+        if overflow <= 0:
+            return
+        metres_per_pixel = (right_end - left_end) / ax.get_window_extent(renderer).width
+        right_end += max(0.25, overflow * metres_per_pixel)
 
 
 def _clean(ax):
