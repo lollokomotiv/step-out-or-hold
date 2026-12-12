@@ -1,12 +1,14 @@
 # Step out or hold
 
-When a pass is in flight and a defender can reach the receiver, should he step out or hold his position? And where on the pitch does stepping out pay off?
+Step out and you might win the ball. Step out and you might leave a gap behind you.
 
-Broadcast tracking and dynamic events from the 20 A-League 2024/25 matches of SkillCorner open data.
+When a pass is in flight and a defender can reach the receiver, should he step out or hold his position? And **where on the pitch** does stepping out pay off?
 
-## Why it needs a comparison group
+What follows is an analysis of that choice over 20 A-League matches, and the **open-source package** behind it: from SkillCorner tracking and dynamic events, it finds every defender who could step out on every pass, and what happened next.
 
-Coaches already say it: step out centrally, show the attacker wide. Testing it hits a gap in the data. SkillCorner records who presses, but a defender who could have pressed and held leaves no event. Comparing passes with and without a press mixes decisions to hold with situations where nobody was close enough.
+## What the data doesn't record
+
+Coaches already say it: step out centrally, show the attacker wide. Testing that rule hits a gap in the data: SkillCorner records who presses, not who could have pressed and held. A defender who holds leaves no event, so comparing passes with and without a press mixes decisions to hold with situations where nobody was close enough.
 
 So the unit is the decision: a completed pass during which at least one defender could step out. He then steps out or holds, and the question is how the receiver's possession ends, in comparable situations.
 
@@ -35,7 +37,7 @@ The central-wide contrast holds with any one match left out, and in every robust
 ## Limits
 
 - Observational: the models adjust for what the tracking measures, not for instructions, cover or body orientation.
-- Intercepted passes have no receiver, so they are not compared; if holding causes more interceptions, the comparison favours stepping out. The central result survives up to 1.5 times as many interceptions without a step out (workbench, notebook 13), a ratio these data cannot pin down.
+- Intercepted passes have no receiver, so they are not compared; if holding causes more interceptions, the comparison favours stepping out. The central result survives up to 1.5 times as many interceptions without a step out (workbench, notebook 13), a ratio this data cannot pin down.
 - Broadcast tracking: in 22% of situations the receiver or a defender who could step out is extrapolated at the release. Fully detected situations give similar estimates; the two subsets differ beyond noise in 1 of 21 comparisons, and the extrapolated ones alone cannot separate the areas.
 - 20 matches, one league, one season. The smallest detectable effect on balls won is about 3 percentage points overall and 5 within a type (workbench, notebook 10): "not established" is not "no effect". Central balls won (4.3) sits below it: the sign holds, the size is likely overstated.
 - These are average effects by type of situation, not a rule for a single action.
