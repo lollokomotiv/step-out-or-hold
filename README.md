@@ -26,7 +26,7 @@ So the unit is the decision: a completed pass during which at least one defender
 
 **Outcomes**, fixed before the comparison: whether the receiver's possession ends with the ball won by the defence or with a forward pass or shot, and the metres the ball gains in the 5 s after the reception.
 
-**Comparison.** Defenders do not step out at random: the situations where they step out differ from those where they hold. So each step out is weighed against holds in similar situations, with three models:
+**Comparison.** Defenders do not step out at random: step outs and holds happen in different situations. So each step out is weighed against holds in similar ones, with three models:
 
 - one predicts the chance of a step out;
 - two predict the outcome, with and without one.
@@ -59,7 +59,7 @@ The analysis is one use of the package: each step is a function that works on it
 ## Limits
 
 - Observational: the models adjust for what the tracking measures, not for instructions, cover or body orientation.
-- Intercepted passes have no receiver, so they are not compared. An interception is a ball won: if holding produces more of them, the comparison misses part of what holding gains and favours stepping out. The central result survives up to 1.5 times as many interceptions when defenders hold (workbench, notebook 13); the true ratio is unknown.
+- Intercepted passes have no receiver, so they are not compared. An interception is a ball won: if holding produces more of them, the comparison misses part of what holding gains and favours stepping out. The central result survives up to 1.5 times as many interceptions when defenders hold (workbench, notebook 13).
 - Broadcast tracking: in 22% of situations the receiver or a defender who could step out is extrapolated at the release.
 - 20 matches, one league, one season: too few to be sure of the sizes, but the difference between central and wide areas is a strong indication.
 - These are average effects by type of situation, not a rule for a single action.
