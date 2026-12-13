@@ -38,7 +38,7 @@ The estimate combines them (AIPW, doubly robust: it holds if either the step-out
 - the receiver's speed and direction of run;
 - phase of play, game state and teams.
 
-Areas and receiver movement were fixed in the [protocol](https://github.com/lollokomotiv/sport_code_repo/blob/6a8887c/analytics_cup_project/plans/01-scegliere-la-domanda.md) before the results: central (centre and half-spaces) or wide; receiver retreating, static or advancing. Brackets are 95% intervals from resampling whole matches.
+Areas and receiver movement were fixed before the results: central (centre and half-spaces) or wide; receiver retreating, static or advancing. Brackets are 95% intervals from resampling whole matches.
 
 ## Results
 
