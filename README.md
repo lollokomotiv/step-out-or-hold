@@ -8,17 +8,21 @@ What follows is an analysis of that choice over 20 A-League matches, and the **o
 
 ## What the data doesn't record
 
-Coaches already say it: step out centrally, show the attacker wide. Testing that rule hits a gap in the data: SkillCorner records who presses, not who could have pressed and held. A defender who holds leaves no event, so comparing passes with and without a press mixes decisions to hold with situations where nobody was close enough.
+Coaches already say it: step out centrally, show the attacker wide. Testing that rule hits a gap in the data: **SkillCorner records who presses, not who could have pressed and held.** A defender who holds leaves no event, so comparing passes with and without a press mixes decisions to hold with situations where nobody was close enough.
 
 So the unit is the decision: a completed pass during which at least one defender could step out. He then steps out or holds, and the question is how the receiver's possession ends, in comparable situations.
 
 ## Method
 
-**Who could step out.** At the release of each completed pass, I take every outfield defender's position and velocity and compute how long he needs to reach the point where the receiver controls the ball. Motion model: Fujimura & Sugihara (2005), with the parameters of Narizuka et al. He could step out if he needs under 2.18 s, the 90th percentile among defenders who did step out. It is not a time to intercept: below, the defender needs 1.8 s for a 1.3 s pass.
+**Who could step out.** At the release of each completed pass, I take every outfield defender's position and velocity and compute how long he needs to reach the point where the receiver controls the ball. Motion model: Fujimura & Sugihara (2005), with the parameters of Narizuka et al. A defender **could step out** if he needs under 2.18 s, the 90th percentile of the arrival times of those who did step out. The threshold is about reaching the receiver, not the ball: in the figure, both defenders need 1.8 s while the pass is in the air for 1.3 s.
 
 ![Same chance, two decisions](docs/who_could_step_out.png)
 
-**Groups.** Step out: SkillCorner records a press (pressure or pressing) by such a defender, starting during the flight (1,893 passes). Hold: no engagement during the flight, though a press after the reception is allowed (3,490). Other passes are left out. In the tracking, 2.3% of holds have a defender moving like those who step out ([notebook 17](https://github.com/lollokomotiv/sport_code_repo/blob/main/analytics_cup_project/explorations/17-esce-nel-tracking.ipynb)).
+**Groups.**
+
+- **Step out**: SkillCorner records a press (pressure or pressing) by such a defender, starting during the flight (1,893 passes).
+- **Hold**: no engagement during the flight; a press after the reception is allowed (3,490).
+- Passes with any other engagement during the flight are left out.
 
 **Outcomes**, fixed before the comparison: whether the receiver's possession ends with the ball won by the defence, or with a forward pass or shot, and how many metres the ball gains in the 5 s after the reception, stopping at a stoppage or a loss.
 
@@ -37,6 +41,7 @@ The central-wide contrast holds with any one match left out, and in every robust
 ## Limits
 
 - Observational: the models adjust for what the tracking measures, not for instructions, cover or body orientation.
+- SkillCorner may miss some step outs: in 2.3% of holds, a defender runs at the receiver like those who step out (workbench, notebook 17).
 - Intercepted passes have no receiver, so they are not compared; if holding causes more interceptions, the comparison favours stepping out. The central result survives up to 1.5 times as many interceptions without a step out (workbench, notebook 13), a ratio this data cannot pin down.
 - Broadcast tracking: in 22% of situations the receiver or a defender who could step out is extrapolated at the release. Fully detected situations give similar estimates; the two subsets differ beyond noise in 1 of 21 comparisons, and the extrapolated ones alone cannot separate the areas.
 - 20 matches, one league, one season. The smallest detectable effect on balls won is about 3 percentage points overall and 5 within a type (workbench, notebook 10): "not established" is not "no effect". Central balls won (4.3) sits below it: the sign holds, the size is likely overstated.
