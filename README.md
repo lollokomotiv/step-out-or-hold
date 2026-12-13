@@ -50,6 +50,10 @@ How the receiver's possession ends depends on the area. In central areas, steppi
 
 The central-wide contrast holds with any one match left out, and in every robustness variant: distance instead of time, more engagement types, running presses or mixed passes as step outs, a threshold relative to flight time (added after the results).
 
+## Reuse
+
+The analysis is one use of the package: each step is a function that works on its own. One module per step: `data`, `arrival`, `opportunities`, `outcomes`, `estimate`, `robustness`, `figures`. `arrival_time` works with any tracking data. `exit_opportunities` turns a SkillCorner match (tracking and dynamic events) into a table of who could step out on each pass; `situations` recalibrates the threshold on new data.
+
 ## Limits
 
 - Observational: the models adjust for what the tracking measures, not for instructions, cover or body orientation.
@@ -75,10 +79,6 @@ python3 -m venv .venv
 The first run downloads the 20 matches (about 2 GB) from [SkillCorner/opendata](https://github.com/SkillCorner/opendata) at a pinned commit and caches them in `~/.cache/step_out_or_hold` (set `STEP_OUT_OR_HOLD_CACHE` to move it): about 15 minutes, then about a minute for `run` and five for `robustness`. `--n-boot 200` gives the same estimates with rougher intervals. Tests: `pip install ".[test]"`, then `pytest` (offline) and `pytest -m network`.
 
 Files are read with pandas, not kloppy: `load_open_data` drops `is_detected` (open PR #668) and cannot pin a data commit.
-
-## Reuse
-
-One module per step: `data`, `arrival`, `opportunities`, `outcomes`, `estimate`, `robustness`, `figures`. `arrival_time` works with any tracking data. `exit_opportunities` turns a SkillCorner match (tracking and dynamic events) into a table of who could step out on each pass; `situations` recalibrates the threshold on new data.
 
 ## Data, licence, credits
 
