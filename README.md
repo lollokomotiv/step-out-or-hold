@@ -14,7 +14,7 @@ So the unit is the decision: a completed pass during which at least one defender
 
 ## Method
 
-**Who could step out.** At the release of each completed pass, I take every outfield defender's position and velocity and compute how long he needs to reach the point where the receiver controls the ball. Motion model: Fujimura & Sugihara (2005), with the parameters of Narizuka et al. A defender **could step out** if he needs under 2.18 s, the 90th percentile of the arrival times of those who did step out. The threshold is about reaching the receiver, not the ball: in the figure, both defenders need 1.8 s while the pass is in the air for 1.3 s.
+**Who could step out.** At the release of each completed pass, I take every outfield defender's position and velocity and compute how long he needs to reach the point where the receiver controls the ball. *Motion model: Fujimura & Sugihara (2005), with the parameters of Narizuka et al.* A defender **could step out** if he needs under 2.18 s, the 90th percentile of the arrival times of those who did step out. The threshold is about reaching the receiver, not the ball: in the figure, both defenders need 1.8 s while the pass is in the air for 1.3 s.
 
 ![Same chance, two decisions](docs/who_could_step_out.png)
 
@@ -31,7 +31,7 @@ So the unit is the decision: a completed pass during which at least one defender
 - one predicts the chance of a step out;
 - two predict the outcome, with and without one.
 
-The estimate combines them (AIPW, doubly robust: it holds if either the step-out model or the outcome models are right). All three are ridge regressions on what is known at the release:
+AIPW combines them, and stays right if either side is right. All three are ridge regressions on what is known at the release:
 
 - where the pass goes on the pitch, its length, direction and flight time;
 - the fastest arrival time and how many defenders could step out;
@@ -44,7 +44,7 @@ Areas and receiver movement were fixed before the results: central (centre and h
 
 ![Effects of stepping out](docs/effects.png)
 
-Stepping out denies the attack 4.1 m in the 5 s after the reception, with no detectable difference between central and wide areas. Against an advancing receiver it denies 2.7 m more than against a retreating one.
+Stepping out denies the attack 4.1 m, with no detectable difference between central and wide areas. Against an advancing receiver it denies 2.7 m more than against a retreating one.
 
 How the receiver's possession ends depends on the area. In central areas, stepping out wins the ball 4.3 percentage points more often and prevents 6.5 points of forward plays. Out wide, neither effect is distinguishable from zero, and the gap between the areas is clear on both: 5.8 points [2.1, 8.7] on balls won, 8.2 [4.2, 11.5] on forward plays. Over all passes, stepping out prevents 2.8 points of forward plays; the effect on balls won is not established: +1.6 [−0.5, +3.6].
 
@@ -77,8 +77,8 @@ python3 -m venv .venv
 .venv/bin/python -m step_out_or_hold robustness   # results/robustness.csv
 ```
 
-The first run downloads the 20 matches (about 2 GB) from [SkillCorner/opendata](https://github.com/SkillCorner/opendata) at a pinned commit and caches them in `~/.cache/step_out_or_hold` (set `STEP_OUT_OR_HOLD_CACHE` to move it): about 15 minutes, then about a minute for `run` and five for `robustness`. `--n-boot 200` gives the same estimates with rougher intervals. Tests: `pip install ".[test]"`, then `pytest` (offline) and `pytest -m network`.
+The first run downloads the 20 matches from [SkillCorner/opendata](https://github.com/SkillCorner/opendata) at a pinned commit and caches them in `~/.cache/step_out_or_hold` (set `STEP_OUT_OR_HOLD_CACHE` to move it): about 15 minutes, then about a minute for `run` and five for `robustness`. `--n-boot 200` gives the same estimates with rougher intervals. Tests: `pip install ".[test]"`, then `pytest` (offline) and `pytest -m network`.
 
 ## Data, licence, credits
 
-Code: MIT. Libraries: numpy, pandas, matplotlib, mplsoccer (MIT), skillcornerviz (MIT; its Roboto font is Apache 2.0). Exploration notebooks and checks, in Italian: [workbench](https://github.com/lollokomotiv/sport_code_repo/tree/main/analytics_cup_project).
+Code: MIT. Libraries: numpy, pandas, matplotlib, mplsoccer (MIT), skillcornerviz (MIT). Exploration notebooks and checks, in Italian: [workbench](https://github.com/lollokomotiv/sport_code_repo/tree/main/analytics_cup_project).
