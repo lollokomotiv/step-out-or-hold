@@ -52,7 +52,7 @@ The central-wide contrast holds with any one match left out, and in every robust
 
 ## Reuse
 
-The analysis is one use of the package: each step is a function that works on its own. One module per step: `data`, `arrival`, `opportunities`, `outcomes`, `estimate`, `robustness`, `figures`. `arrival_time` works with any tracking data. `exit_opportunities` turns a SkillCorner match (tracking and dynamic events) into a table of who could step out on each pass; `situations` recalibrates the threshold on new data.
+The analysis is one use of the package: each step is a function that works on its own. One module per step: `data`, `arrival`, `opportunities`, `outcomes`, `estimate`, `robustness`, `figures`. `arrival.arrival_time` works with any tracking data. `opportunities.exit_opportunities` turns a SkillCorner match (tracking and dynamic events) into a table of who could step out on each pass; `opportunities.situations` recalibrates the threshold on new data.
 
 ## Limits
 
