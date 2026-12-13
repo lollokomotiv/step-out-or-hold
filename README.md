@@ -26,7 +26,19 @@ So the unit is the decision: a completed pass during which at least one defender
 
 **Outcomes**, fixed before the comparison: whether the receiver's possession ends with the ball won by the defence, or with a forward pass or shot, and how many metres the ball gains in the 5 s after the reception, stopping at a stoppage or a loss.
 
-**Comparison.** Defenders do not step out at random, so the effect is estimated with AIPW (doubly robust) on three ridge regressions, logistic or linear for metres: the chance of a step out, and the outcome with and without one. They adjust for pitch position, pass length, direction and flight time, the fastest arrival time, how many defenders could step out, the receiver's speed and direction of run, phase of play, game state and teams. 5,363 of 5,383 passes have every variable; 4 with a step-out probability outside 0.05–0.95 are dropped. Intervals: 95%, from 2,000 bootstrap samples over matches. Types fixed before the results ([protocol](https://github.com/lollokomotiv/sport_code_repo/blob/main/analytics_cup_project/plans/01-scegliere-la-domanda.md)): central (centre and half-spaces) or wide channel; receiver retreating, static or advancing.
+**Comparison.** Defenders do not step out at random: the situations where they step out differ from those where they hold. So each step out is weighed against holds in similar situations, with three models:
+
+- one predicts the chance of a step out;
+- two predict the outcome, with and without one.
+
+The estimate combines them (AIPW, doubly robust: it holds if either the step-out model or the outcome models are right). All three are ridge regressions on what is known at the release:
+
+- where the pass goes on the pitch, its length, direction and flight time;
+- the fastest arrival time and how many defenders could step out;
+- the receiver's speed and direction of run;
+- phase of play, game state and teams.
+
+Areas and receiver movement were fixed in the [protocol](https://github.com/lollokomotiv/sport_code_repo/blob/6a8887c/analytics_cup_project/plans/01-scegliere-la-domanda.md) before the results: central (centre and half-spaces) or wide; receiver retreating, static or advancing. Brackets are 95% intervals from resampling whole matches.
 
 ## Results
 
