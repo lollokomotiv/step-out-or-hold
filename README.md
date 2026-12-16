@@ -1,5 +1,7 @@
 # Step out or hold
 
+[Video](https://youtu.be/GhIaYLhjL2w)
+
 Step out and you might win the ball. Step out and you might leave a gap behind you.
 
 When a pass is in flight and a defender can reach the receiver, should he step out or hold his position? And **where on the pitch** does stepping out pay off?
